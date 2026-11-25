@@ -4,17 +4,32 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="keywords" content="自我提升,效率提升,开源工具,学习笔记" />
-    <!-- 移动端浏览器外壳着色：宣纸（亮）/ 暖墨黑（暗），与 --vp-c-bg 保持一致 -->
-    <meta
-      name="theme-color"
-      content="#faf6ef"
-      media="(prefers-color-scheme: light)"
-    />
-    <meta
-      name="theme-color"
-      content="#1c1814"
-      media="(prefers-color-scheme: dark)"
-    />
+    <meta name="theme-color" content="#faf6ef" />
+    <meta name="color-scheme" content="light" />
+    <script>
+      (() => {
+        const root = document.documentElement;
+        const colorScheme = document.querySelector('meta[name="color-scheme"]');
+        const themeColor = document.querySelector('meta[name="theme-color"]');
+        const syncBrowserTheme = () => {
+          const dark = root.dataset.theme === "dark";
+          colorScheme.content = dark ? "dark" : "light";
+          themeColor.content = dark ? "#1c1814" : "#faf6ef";
+        };
+
+        // 与 theme-hope 的 darkmode: "toggle" 一致，只有明确选了深色才启用。
+        try {
+          if (localStorage.getItem("vuepress-theme-hope-scheme") === "dark") {
+            root.dataset.theme = "dark";
+          }
+        } catch {}
+        syncBrowserTheme();
+        new MutationObserver(syncBrowserTheme).observe(root, {
+          attributes: true,
+          attributeFilter: ["data-theme"],
+        });
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.cn" />
     <link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
     <link
@@ -23,10 +38,12 @@
     />
     <style>
       :root {
+        color-scheme: light;
         --vp-c-bg: #faf6ef;
       }
 
       [data-theme="dark"] {
+        color-scheme: dark;
         --vp-c-bg: #1c1814;
       }
 
@@ -35,17 +52,9 @@
         background: var(--vp-c-bg);
       }
     </style>
-    <script>
-      const userMode = localStorage.getItem("vuepress-theme-hope-scheme");
-      const systemDarkMode = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-
-      if (userMode === "dark" || (userMode !== "light" && systemDarkMode)) {
-        document.documentElement.setAttribute("data-theme", "dark");
-      }
-    </script>
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"星标"}</script><meta property="og:url" content="https://newzone.top/star/"><meta property="og:site_name" content="LearnData 开源笔记"><meta property="og:title" content="星标"><meta property="og:type" content="website"><meta property="og:locale" content="zh-CN"><link rel="alternate" type="application/atom+xml" href="https://newzone.top/atom.xml" title="LearnData 开源笔记 Atom Feed"><link rel="alternate" type="application/json" href="https://newzone.top/feed.json" title="LearnData 开源笔记 JSON Feed"><link rel="alternate" type="application/rss+xml" href="https://newzone.top/rss.xml" title="LearnData 开源笔记 RSS Feed"><link rel="icon" href="/logo.svg"><title>星标 | LearnData 开源笔记</title><meta name="description" content="开源工具、效率方法、心理学探索的自我提升笔记，记录并输出一切能让自己提升的知识。">
     <link rel="preload" href="/assets/style-C_suErUu.css" as="style"><link rel="stylesheet" href="/assets/style-C_suErUu.css">
-    <link rel="modulepreload" href="/assets/app-_oMyxyVV.js"><link rel="modulepreload" href="/assets/index.html-D0KvWp_i.js"><link rel="modulepreload" href="/assets/plugin-vue_export-helper-BDNMzG2s.js">
+    <link rel="modulepreload" href="/assets/app-Bk3Bi2VP.js"><link rel="modulepreload" href="/assets/index.html-86rKp6o9.js"><link rel="modulepreload" href="/assets/plugin-vue_export-helper-BDNMzG2s.js">
     
     <!-- 统计代码区域：在此粘贴你自己的 Google Tag Manager / Umami / 百度统计 等脚本 -->
   </head>
@@ -55,7 +64,7 @@
   版权声明：自由转载 · 非商用 · 非衍生 · 保持署名<a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh-hans" target="_blank" rel="noopener noreferrer">（创意共享 4.0 许可证）</a><br />
   Copyright © 2023-present LearnData
   </div></footer></div><!--]--><!--[--><!----><!----><!--[--><!--]--><!--]--><!--]--></div>
-    <script type="module" src="/assets/app-_oMyxyVV.js" defer></script>
+    <script type="module" src="/assets/app-Bk3Bi2VP.js" defer></script>
     <!-- 看板娘区块 -->
     <script src="/live2d-widget/v20260619/autoload.js"></script>
     <!-- End 看板娘区块 -->

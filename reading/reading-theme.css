@@ -1,5 +1,6 @@
 /* === 极简东方·读书馆 v2：自写完整主题，不依赖 docsify vue.css === */
 :root {
+  color-scheme: light dark;
   --bg: #faf6ef;
   --bg-alt: #f3eee5;
   --bg-elv: #ffffff;
@@ -20,7 +21,9 @@
   --sidebar-w: 280px;
   --toc-w: 220px;
 }
-[data-theme="dark"] {
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] {
+  color-scheme: dark;
   --bg: #1c1814;
   --bg-alt: #26211c;
   --bg-elv: #2d2823;
@@ -35,13 +38,36 @@
   --shadow-lg: rgba(0, 0, 0, 0.6);
   --nav-blur: rgba(28, 24, 20, 0.85);
 }
+@supports (color: light-dark(white, black)) {
+  :root:not([data-theme]) {
+    --bg: light-dark(#faf6ef, #1c1814);
+    --bg-alt: light-dark(#f3eee5, #26211c);
+    --bg-elv: light-dark(#ffffff, #2d2823);
+    --text: light-dark(#1c1917, #f0e8d8);
+    --text-mute: light-dark(#6b6660, #a8a094);
+    --text-faint: light-dark(#a8a29e, #6b665d);
+    --border: light-dark(#dcd5c8, #3d3631);
+    --divider: light-dark(#e8e2d5, #332e29);
+    --accent: light-dark(#a72b2a, #d97070);
+    --accent-soft: light-dark(#c63c3c, #e88585);
+    --shadow: light-dark(rgba(28, 25, 23, 0.08), rgba(0, 0, 0, 0.4));
+    --shadow-lg: light-dark(rgba(28, 25, 23, 0.14), rgba(0, 0, 0, 0.6));
+    --nav-blur: light-dark(rgba(250, 246, 239, 0.85), rgba(28, 24, 20, 0.85));
+  }
+}
 [data-theme="dark"] strong, [data-theme="dark"] b { font-weight: 600; }
 
 *, *::before, *::after { box-sizing: border-box; }
 /* 注意：html/body 不能用 overflow-x: hidden，否则 sticky TOC 会失效（破坏 sticky 上下文）
    用 max-width: 100% 防止溢出；如有水平滚动条出现，需排查具体溢出元素
    scrollbar-gutter: stable 让 drawer 打开时（body overflow hidden）滚动条不消失，避免内容横向跳动 */
-html { scroll-behavior: smooth; max-width: 100%; scrollbar-gutter: stable; }
+html {
+  max-width: 100%;
+  scrollbar-gutter: stable;
+  @media (prefers-reduced-motion: no-preference) {
+    scroll-behavior: smooth;
+  }
+}
 /* body 滚动锁仅在窄屏 drawer 打开时启用；宽屏 body.close 是"折叠侧栏"，背景应可继续滚动 */
 body {
   margin: 0;
@@ -99,8 +125,10 @@ body {
   border-radius: 3px;
   box-shadow: 0 1px 3px var(--shadow);
   transform: rotate(-3deg);
-  transition: transform 0.3s ease;
   vertical-align: -0.32rem;
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform 0.3s ease;
+  }
 }
 .brand:hover .brand-seal { transform: rotate(6deg); }
 .brand-text {
@@ -155,6 +183,9 @@ body {
   background: var(--bg-alt);
 }
 .icon-btn svg { width: 18px; height: 18px; }
+.theme-icon-sun,
+[data-theme="dark"] .theme-icon-moon { display: none; }
+[data-theme="dark"] .theme-icon-sun { display: block; }
 
 /* === Sidebar (docsify aside.sidebar) === */
 aside.sidebar {
@@ -172,10 +203,10 @@ aside.sidebar {
   overflow-x: hidden;
   z-index: 10;
   transform: none !important;
-  transition: transform 0.3s ease;
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform 0.3s ease;
+  }
 }
-aside.sidebar::-webkit-scrollbar { width: 4px; }
-aside.sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
 
 aside.sidebar h1.app-name {
   margin: 0 0 1.8rem;
@@ -342,7 +373,9 @@ aside.sidebar h1.app-name a.app-name-link {
   align-items: center;
   gap: 0.85rem;
   color: var(--text-mute);
-  animation: rise 0.6s cubic-bezier(0.2, 0.8, 0.3, 1);
+  @media (prefers-reduced-motion: no-preference) {
+    animation: rise 0.6s cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
 }
 .loading-seal {
   display: inline-flex;
@@ -386,7 +419,10 @@ aside.sidebar h1.app-name a.app-name-link {
   opacity: 0;
   pointer-events: none;
   transform: translateY(8px);
-  transition: opacity 0.3s ease, transform 0.3s ease, color 0.2s, background 0.2s, box-shadow 0.2s;
+  transition: color 0.2s, background 0.2s, box-shadow 0.2s;
+  @media (prefers-reduced-motion: no-preference) {
+    transition: opacity 0.3s ease, transform 0.3s ease, color 0.2s, background 0.2s, box-shadow 0.2s;
+  }
 }
 .back-to-top.visible {
   opacity: 1;
@@ -449,7 +485,9 @@ main {
   min-height: calc(100vh - var(--nav-h));
   background: var(--bg);
   position: relative;
-  transition: margin-left 0.3s ease;
+  @media (prefers-reduced-motion: no-preference) {
+    transition: margin-left 0.3s ease;
+  }
 }
 /* 宽屏点击 sidebar-toggle: body.close 表示用户折叠了侧栏，sidebar 滑出 + main 占满全宽。
    （窄屏的 body.close 语义在 max-width: 1180px 媒体查询里相反——drawer 唤起，CSS 各自处理） */
@@ -587,15 +625,20 @@ article.markdown-section h6 {
 }
 
 /* 链接 */
-article.markdown-section a {
+article.markdown-section a:not(.anchor),
+.reading-footer a {
   color: var(--accent);
-  text-decoration: none;
-  border-bottom: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
-  transition: all 0.2s;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: color 0.2s, text-decoration-color 0.2s;
 }
-article.markdown-section a:hover {
+article.markdown-section a:not(.anchor):hover,
+article.markdown-section a:not(.anchor):focus-visible,
+.reading-footer a:hover,
+.reading-footer a:focus-visible {
   color: var(--accent-soft);
-  border-bottom-color: var(--accent);
+  text-decoration-color: var(--accent);
 }
 
 /* 引言 */
@@ -775,8 +818,6 @@ nav.page_toc::before {
   padding-bottom: 0.5rem;
   border-bottom: 1px solid var(--divider);
 }
-nav.page_toc::-webkit-scrollbar { width: 3px; }
-nav.page_toc::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
 nav.page_toc .nav,
 nav.page_toc ul {
   background: transparent;
@@ -892,16 +933,6 @@ nav.page_toc .active > a,
   color: var(--text-faint);
   letter-spacing: 0.06em;
 }
-.reading-footer a {
-  color: var(--accent);
-  border-bottom: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
-  text-decoration: none;
-  transition: color 0.2s, border-color 0.2s;
-}
-.reading-footer a:hover {
-  color: var(--accent-soft);
-  border-bottom-color: var(--accent);
-}
 #sitetime {
   display: inline;
   font-style: normal;
@@ -953,27 +984,45 @@ nav.page_toc .active > a,
 /* === 锚点 === */
 .anchor span { color: var(--text); }
 .anchor:hover span { color: var(--accent); }
-.anchor:hover { text-decoration: none; }
+.anchor { text-decoration: none; }
 
 /* === 滚动条 === */
-::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
-::-webkit-scrollbar-thumb:hover { background: var(--text-faint); }
+:root {
+  --scrollbar-thumb: var(--text-mute);
+  --scrollbar-track: transparent;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+:root,
+aside.sidebar,
+nav.page_toc { scrollbar-width: thin; }
+
+@supports not (scrollbar-color: auto) {
+  :root,
+  aside.sidebar,
+  nav.page_toc { scrollbar-width: auto; }
+
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  aside.sidebar::-webkit-scrollbar { width: 4px; }
+  nav.page_toc::-webkit-scrollbar { width: 3px; }
+  ::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+  ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 4px; }
+}
 
 /* === Page-load reveal 动画 === */
 @keyframes rise {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
-article.markdown-section h1,
-article.markdown-section > p:first-of-type,
-article.markdown-section h2,
-article.markdown-section h3 {
-  animation: rise 0.55s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+@media (prefers-reduced-motion: no-preference) {
+  article.markdown-section h1,
+  article.markdown-section > p:first-of-type,
+  article.markdown-section h2,
+  article.markdown-section h3 {
+    animation: rise 0.55s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+  }
+  article.markdown-section h1 { animation-delay: 0.05s; }
+  article.markdown-section > p:first-of-type { animation-delay: 0.15s; }
 }
-article.markdown-section h1 { animation-delay: 0.05s; }
-article.markdown-section > p:first-of-type { animation-delay: 0.15s; }
 
 /* === 响应式 ===
    <=1180px: sidebar 收为左 drawer，TOC 收为右 drawer，浮动按钮唤起；
@@ -999,7 +1048,6 @@ article.markdown-section > p:first-of-type { animation-delay: 0.15s; }
     max-width: 82vw !important;
     transform: translateX(-100%) !important;
     box-shadow: 4px 0 20px var(--shadow);
-    transition: transform 0.3s ease !important;
   }
   body.close aside.sidebar { transform: translateX(0) !important; }
 
@@ -1022,7 +1070,6 @@ article.markdown-section > p:first-of-type { animation-delay: 0.15s; }
     border-left: 1px solid var(--divider) !important;
     box-shadow: -4px 0 20px var(--shadow);
     transform: translateX(100%);
-    transition: transform 0.3s ease;
     z-index: 50 !important;
   }
   body.toc-open section.content > nav.page_toc,
@@ -1045,8 +1092,15 @@ article.markdown-section > p:first-of-type { animation-delay: 0.15s; }
     inset: var(--nav-h) 0 0;
     background: rgba(0, 0, 0, 0.32);
     z-index: 9;
-    animation: drawer-fade 0.25s ease;
+    @media (prefers-reduced-motion: no-preference) {
+      animation: drawer-fade 0.25s ease;
+    }
   }
+}
+@media (max-width: 1180px) and (prefers-reduced-motion: no-preference) {
+  section.content > nav.page_toc,
+  section.content > .page_toc,
+  section.content > nav[class*="page_toc"] { transition: transform 0.3s ease; }
 }
 @keyframes drawer-fade {
   from { opacity: 0; }
