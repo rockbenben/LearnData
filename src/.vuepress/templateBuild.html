@@ -4,17 +4,32 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="keywords" content="自我提升,效率提升,开源工具,学习笔记" />
-    <!-- 移动端浏览器外壳着色：宣纸（亮）/ 暖墨黑（暗），与 --vp-c-bg 保持一致 -->
-    <meta
-      name="theme-color"
-      content="#faf6ef"
-      media="(prefers-color-scheme: light)"
-    />
-    <meta
-      name="theme-color"
-      content="#1c1814"
-      media="(prefers-color-scheme: dark)"
-    />
+    <meta name="theme-color" content="#faf6ef" />
+    <meta name="color-scheme" content="light" />
+    <script>
+      (() => {
+        const root = document.documentElement;
+        const colorScheme = document.querySelector('meta[name="color-scheme"]');
+        const themeColor = document.querySelector('meta[name="theme-color"]');
+        const syncBrowserTheme = () => {
+          const dark = root.dataset.theme === "dark";
+          colorScheme.content = dark ? "dark" : "light";
+          themeColor.content = dark ? "#1c1814" : "#faf6ef";
+        };
+
+        // 与 theme-hope 的 darkmode: "toggle" 一致，只有明确选了深色才启用。
+        try {
+          if (localStorage.getItem("vuepress-theme-hope-scheme") === "dark") {
+            root.dataset.theme = "dark";
+          }
+        } catch {}
+        syncBrowserTheme();
+        new MutationObserver(syncBrowserTheme).observe(root, {
+          attributes: true,
+          attributeFilter: ["data-theme"],
+        });
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.cn" />
     <link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
     <link
@@ -23,10 +38,12 @@
     />
     <style>
       :root {
+        color-scheme: light;
         --vp-c-bg: #faf6ef;
       }
 
       [data-theme="dark"] {
+        color-scheme: dark;
         --vp-c-bg: #1c1814;
       }
 
@@ -35,14 +52,6 @@
         background: var(--vp-c-bg);
       }
     </style>
-    <script>
-      const userMode = localStorage.getItem("vuepress-theme-hope-scheme");
-      const systemDarkMode = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-
-      if (userMode === "dark" || (userMode !== "light" && systemDarkMode)) {
-        document.documentElement.setAttribute("data-theme", "dark");
-      }
-    </script>
     <!--vuepress-ssr-head-->
     <!--vuepress-ssr-styles-->
     <!--vuepress-ssr-preload-->

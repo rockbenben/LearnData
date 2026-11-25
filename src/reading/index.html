@@ -8,21 +8,29 @@
     <meta name="description" content="将书籍转化为你的工具书！专注实体书摘要总结，涵盖效率习惯、思维成长、沟通技巧等领域，运用费曼技巧和3-2-1训练法，助你真正吸收并运用所学知识。" />
     <!-- 与主站一致：朱砂印章 favicon + 移动端浏览器外壳着色（宣纸/暖墨黑） -->
     <link rel="icon" href="/logo.svg" type="image/svg+xml" />
-    <meta name="theme-color" content="#faf6ef" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#1c1814" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#faf6ef" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // 在首次绘制前同步保存的主题、页面和浏览器外壳。
+      (() => {
+        let saved;
+        try {
+          saved = localStorage.getItem("reading-theme");
+        } catch {}
+        const scheme = saved === "light" || saved === "dark" ? saved : "light dark";
+        const theme = scheme === "light dark"
+          ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
+          : scheme;
+        document.querySelector('meta[name="color-scheme"]').content = scheme;
+        document.querySelector('meta[name="theme-color"]').content = theme === "dark" ? "#1c1814" : "#faf6ef";
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.cn" />
     <link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
     <link href="https://fonts.googleapis.cn/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;500;600;700;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
     <!-- vue.css 和 docsify-toc.css 已移除：reading 用自写主题接管所有样式 -->
     <link rel="stylesheet" href="https://oss.newzone.top/@waline/3.8.0/client/dist/waline.css" />
-    <script>
-      // Dark mode 初始化必须 inline 在 head 早期执行避免 FOUC——其他逻辑全在 reading-app.js
-      (function () {
-        var saved = localStorage.getItem("reading-theme");
-        var systemDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-        document.documentElement.setAttribute("data-theme", saved || (systemDark ? "dark" : "light"));
-      })();
-    </script>
     <script defer src="reading-app.js"></script>
     <link rel="stylesheet" href="reading-theme.css" />
   </head>
@@ -43,8 +51,9 @@
         <a href="https://nav.newzone.top/">工具收藏</a>
       </nav>
       <div class="nav-right">
-        <button class="icon-btn theme-toggle" onclick="toggleReadingTheme()" aria-label="切换到夜间" title="切换到夜间">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        <button type="button" class="icon-btn theme-toggle" aria-label="切换到夜间" title="切换到夜间">
+          <svg class="theme-icon-moon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <svg class="theme-icon-sun" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
         </button>
       </div>
     </header>
@@ -277,11 +286,12 @@
           if (headerSpan) {
             let counter = headerSpan.querySelector(".waline-pageview-count");
             if (!counter) {
-              headerSpan.innerHTML += `&nbsp;|&nbsp;<span class="waline-pageview-count" data-path="${path}"></span>&nbsp;${suffix}`;
-            } else {
-              counter.setAttribute("data-path", path);
-              counter.textContent = "";
+              counter = document.createElement("span");
+              counter.className = "waline-pageview-count";
+              headerSpan.append("\u00a0|\u00a0", counter, "\u00a0" + suffix);
             }
+            counter.dataset.path = path;
+            counter.textContent = "";
           }
 
           if (walineInstance?.destroy) walineInstance.destroy();

@@ -1,26 +1,40 @@
 // === 主题切换 ===
-function toggleReadingTheme() {
-  const html = document.documentElement;
-  const cur = html.getAttribute("data-theme") || "light";
-  const next = cur === "dark" ? "light" : "dark";
-  html.setAttribute("data-theme", next);
-  localStorage.setItem("reading-theme", next);
-  updateThemeIcon();
+const readingThemeKey = "reading-theme";
+const preferredDark = matchMedia("(prefers-color-scheme: dark)");
+const colorScheme = document.querySelector('meta[name="color-scheme"]');
+const themeColor = document.querySelector('meta[name="theme-color"]');
+const themeToggle = document.querySelector(".theme-toggle");
+
+function applyReadingTheme(saved) {
+  const override = saved === "light" || saved === "dark" ? saved : null;
+  const theme = override ?? (preferredDark.matches ? "dark" : "light");
+  colorScheme.content = override ?? "light dark";
+  themeColor.content = theme === "dark" ? "#1c1814" : "#faf6ef";
+  document.documentElement.dataset.theme = theme;
+  const label = theme === "dark" ? "切换到日间" : "切换到夜间";
+  themeToggle.setAttribute("aria-label", label);
+  themeToggle.title = label;
 }
-// 按钮图标随主题切换：light 下显月（提示"切到 dark"），dark 下显日
-function updateThemeIcon() {
-  const btn = document.querySelector(".theme-toggle");
-  if (!btn) return;
-  const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-  btn.innerHTML = isDark
-    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>'
-    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
-  const label = isDark ? "切换到日间" : "切换到夜间";
-  btn.setAttribute("aria-label", label);
-  btn.setAttribute("title", label);
-}
-// DOM 就绪后初始化一次（与 head 脚本初始化的 data-theme 同步）
-document.addEventListener("DOMContentLoaded", updateThemeIcon);
+
+themeToggle.addEventListener("click", () => {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  const system = preferredDark.matches ? "dark" : "light";
+  const override = next === system ? null : next;
+  applyReadingTheme(override);
+  try {
+    if (override) localStorage.setItem(readingThemeKey, override);
+    else localStorage.removeItem(readingThemeKey);
+  } catch {
+    // 禁用站点存储时仍可在当前页面切换。
+  }
+});
+preferredDark.addEventListener("change", () => applyReadingTheme(colorScheme.content));
+window.addEventListener("storage", (event) => {
+  if (event.storageArea === localStorage && (event.key === readingThemeKey || event.key === null)) {
+    applyReadingTheme(event.newValue);
+  }
+});
+applyReadingTheme(colorScheme.content);
 
 // === Drawer 触发 ===
 // sidebar drawer 触发：必须 stopImmediatePropagation，因为 docsify 会给所有 .sidebar-toggle
@@ -116,7 +130,7 @@ function scrollToTop(e) {
     closeDrawer("toc");
     closeDrawer("sidebar");
   }
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  window.scrollTo({ top: 0 });
 }
 // 懒缓存按钮 ref，避免每个 scroll event 都查 DOM
 let backToTopBtn = null;
