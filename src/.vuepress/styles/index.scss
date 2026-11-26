@@ -381,6 +381,44 @@ v3 的变量名。v4 新加的这两个没人给值，回落到自带的浅色�
 }
 
 /*
+文章封面图。
+
+主题的默认写法（vuepress-theme-hope 的 base/page-content.scss）：
+  .page-cover img { object-fit: cover; width: 100%; max-height: 25vh; }
+object-fit: cover 会把图按盒子填满、溢出部分切掉；max-height: 25vh 又把盒子压成
+一条横带。本站的封面是「标题海报」——标题、示意图、标签都画在 1920×1080 的图里，
+整版是一张有构图的信息图，不是可以随意裁的横幅。
+
+实测（1920 宽窗口，--content-width = 1200px）：海报按宽铺满后自然高 675px，
+被 max-height 截到 270px，cover 再按高度缩放，源图 1080px 高里只有 432px 露在
+外面——60% 的画面被切掉，标题和示意图都只剩半截。
+
+改成整版显示：
+- width: 100%  撑满正文列。海报底色（#f5efe2 宣纸）跟页面底色（#faf6ef）只差
+  2%，若按高度等比缩小居中，两侧会露出可见的矩形边界；撑满就没有边界。
+- height: auto  保持 16:9 原比例，不变形。
+- max-height: 80vh  安全阀：现在的海报远够不着（16:9 在 1200px 列宽下是 675px，
+  80vh 约 750px），但换成竖图时不会让封面吃掉整屏。万一触发，object-fit: contain
+  保证画面不裁，空白处用页面底色填充，与页面无缝。
+
+选择器写成 `.vp-page .page-cover img` 而不是 `.page-cover img`：后者与主题权重相同
+(0,1,1)，只能靠「本文件在主题之后加载」取胜，那是构建顺序的巧合，不是保证。
+主题升级若调整样式加载次序，裁切就会悄悄回来。多带一层 .vp-page 提高到 (0,2,1)，
+无论加载顺序都压得住。
+（.vp-page 是主题 PageContent 组件给 <main> 加的类，.page-cover 就在它里面，
+见 node_modules/vuepress-theme-hope/dist/client/components/base/PageContent.js。）
+*/
+.vp-page .page-cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  max-height: 80vh;
+  object-fit: contain;
+  background: var(--vp-c-bg);
+}
+
+/*
 正文列宽随窗口增长。
 
 主题只给了两档：$content-width 780px，$wide-content-width 980px，后者还只在
@@ -558,6 +596,49 @@ body #waifu:hover #waifu-tips {
 .waline-wrapper .wl-editor,
 .waline-wrapper textarea {
   font-family: var(--font-sans);
+}
+
+// 修复图标首屏宽度归零导致的导航栏 CLS：
+// 1. iconfont 模式若样式表排在主题前，主题的 `.vp-icon { width: var(--icon-width, auto) }` 会把宽度覆盖为 0；
+// 2. LearnData 默认的 iconify 模式（`<iconify-icon class="vp-icon" sizing="height">`）在 SVG 加载前宽度为 0。
+.vp-icon.iconfont {
+  --icon-width: 1em;
+  --icon-height: 1em;
+}
+
+iconify-icon.vp-icon[sizing="height"] {
+  min-width: 1em;
+}
+
+// 预留单行面包屑高度：vuepress-theme-hope 的 BreadCrumb 在 onMounted 才填充内容，
+// SSR 输出空的 <nav class="vp-breadcrumb disable">，水合后撑高触发全页 CLS。
+// 移动端（≤419px）font-size 为 12.8px（行高 ~20px），保持单行横向滚动防止折行跳动。
+.vp-page > .vp-breadcrumb {
+  box-sizing: content-box;
+  min-height: 24px;
+
+  @media (max-width: 419px) {
+    min-height: 20px;
+
+    ol {
+      white-space: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+    }
+  }
+}
+
+// <1440px 下 TOC 是 ClientOnly 组件，水合前不在 DOM 中，水合后在 .vp-page-title 与
+// [vp-content] 之间插入折叠目录条（约 48px 高 + 16px margin-bottom = 64px）。
+// 利用相邻兄弟选择器仅在水合前预留同等空间，.vp-toc-placeholder 挂载后规则自动失效。
+@media (max-width: 1439px) {
+  .has-toc .vp-page-title + [vp-content]:not(.custom) {
+    margin-top: 64px;
+  }
 }
 
 /*

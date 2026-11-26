@@ -33,9 +33,17 @@
     <link rel="preconnect" href="https://fonts.googleapis.cn" />
     <link rel="preconnect" href="https://fonts.gstatic.cn" crossorigin />
     <link
-      href="https://fonts.googleapis.cn/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
+      href="https://fonts.googleapis.cn/css2?family=Noto+Sans+SC:wght@400;600;700&family=Noto+Serif+SC:wght@500;600&family=JetBrains+Mono:wght@400;500&display=optional"
+      media="print"
+      onload="this.media='all'"
     />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.cn/css2?family=Noto+Sans+SC:wght@400;600;700&family=Noto+Serif+SC:wght@500;600&family=JetBrains+Mono:wght@400;500&display=optional"
+      />
+    </noscript>
     <style>
       :root {
         color-scheme: light;
@@ -61,8 +69,21 @@
   <body>
     <div id="app"><!--vuepress-ssr-content--></div>
     <!--vuepress-ssr-scripts-->
-    <!-- 看板娘区块 -->
-    <script src="/live2d-widget/v20260619/autoload.js"></script>
+    <!-- 看板娘区块：仅在桌面端且在空闲时按需加载，不抢占首屏资源与网络 -->
+    <script>
+      if (window.innerWidth >= 768) {
+        const loadLive2D = () => {
+          const s = document.createElement("script");
+          s.src = "/live2d-widget/v20260619/autoload.js";
+          document.body.appendChild(s);
+        };
+        if ("requestIdleCallback" in window) {
+          requestIdleCallback(() => setTimeout(loadLive2D, 3000));
+        } else {
+          window.addEventListener("load", () => setTimeout(loadLive2D, 3000));
+        }
+      }
+    </script>
     <!-- End 看板娘区块 -->
   </body>
 </html>
