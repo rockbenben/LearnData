@@ -4,8 +4,12 @@
 // 字体通过 templateBuild.html 的 fonts.googleapis.cn（Google 中国镜像）加载
 
 :root {
-  --font-sans: "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif;
-  --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "Cambria", serif;
+  --font-sans:
+    "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei",
+    -apple-system, sans-serif;
+  --font-serif:
+    "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "Cambria",
+    serif;
   --font-mono: "JetBrains Mono", "Fira Code", "Menlo", "Consolas", monospace;
 
   // 字重：暗模式下标题减一档，缓解浅色文字在深色底上的视觉压力
@@ -23,7 +27,6 @@
   --vp-c-grey-hover: #e6dfd2;
   --vp-c-grey-bg: #eee8dd;
   --vp-c-grey-soft: #8a7d6a24;
-
 }
 
 /*
@@ -60,7 +63,12 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-h1, h2, h3, h4, h5, h6,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
 .vp-page-title,
 .vp-blog-hero-title {
   font-family: var(--font-serif);
@@ -74,7 +82,10 @@ h1, h2, h3, h4, h5, h6,
   font-weight: 600;
 }
 
-code, pre, kbd, .vp-code {
+code,
+pre,
+kbd,
+.vp-code {
   font-family: var(--font-mono);
 }
 
@@ -103,15 +114,23 @@ blockquote {
 */
 $chip-inks: (
   // 传统颜料      浅色（宣纸底）  深色（墨底）
-  "0": (#892120, #e69790),  // 朱砂
-  "1": (#6b3a25, #d0a184),  // 赭石
-  "2": (#5c460f, #cbb46a),  // 藤黄
-  "3": (#2c3f23, #a8c095),  // 苔绿
-  "4": (#1f4a40, #8ac4b4),  // 石绿
-  "5": (#34576b, #96bcd2),  // 黛蓝
-  "6": (#3f4a7a, #a9b1e0),  // 靛青
-  "7": (#6b4a6b, #c4a3c4),  // 紫檀
-  "8": (#91415c, #dfa0b3),  // 胭脂
+  "0": (#892120, #e69790),
+  // 朱砂
+  "1": (#6b3a25, #d0a184),
+  // 赭石
+  "2": (#5c460f, #cbb46a),
+  // 藤黄
+  "3": (#2c3f23, #a8c095),
+  // 苔绿
+  "4": (#1f4a40, #8ac4b4),
+  // 石绿
+  "5": (#34576b, #96bcd2),
+  // 黛蓝
+  "6": (#3f4a7a, #a9b1e0),
+  // 靛青
+  "7": (#6b4a6b, #c4a3c4),
+  // 紫檀
+  "8": (#91415c, #dfa0b3) // 胭脂
 );
 
 :root {
@@ -177,8 +196,10 @@ $chip-inks: (
 
   &:hover {
     background:
-      linear-gradient(135deg, transparent 0.75em, var(--chip-surface-hover) 0) top,
-      linear-gradient(45deg, transparent 0.75em, var(--chip-surface-hover) 0) bottom !important;
+      linear-gradient(135deg, transparent 0.75em, var(--chip-surface-hover) 0)
+        top,
+      linear-gradient(45deg, transparent 0.75em, var(--chip-surface-hover) 0)
+        bottom !important;
   }
 }
 
@@ -366,7 +387,12 @@ v3 的变量名。v4 新加的这两个没人给值，回落到自带的浅色�
   // 小标题不进摘要。摊平成一行之后，标题会和前后句子黏成一句读不通的话
   // （「…变成了一年一篇。 消失的“合意困难” AI 帮我们完成了…」），
   // 而摘要本来就不该承担目录职责——标题在正文里、在右侧 TOC 里都有。
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     display: none;
   }
 
@@ -661,6 +687,179 @@ iconify-icon.vp-icon[sizing="height"] {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+  }
+}
+
+/*
+=====================================================================
+极简东方 · 细节精修（顶栏、侧栏、正文排版、卡片与阅读引导）
+=====================================================================
+*/
+
+// 1. 宣纸 / 暖墨黑半透明磨砂顶栏 + 细暖灰底线，去掉默认较重阴影
+.vp-navbar {
+  background: rgb(250 246 239 / 88%);
+  border-bottom: 1px solid var(--vp-c-divider);
+  box-shadow: none;
+  backdrop-filter: saturate(150%) blur(14px);
+  -webkit-backdrop-filter: saturate(150%) blur(14px);
+}
+
+[data-theme="dark"] .vp-navbar {
+  background: rgb(28 24 20 / 88%);
+}
+
+// 2. 侧边栏：细暖边线 + 温和 hover/active 反馈
+.vp-sidebar {
+  border-inline-end: 1px solid var(--vp-c-divider);
+  box-shadow: none;
+  background: var(--vp-c-bg);
+
+  .vp-sidebar-link {
+    padding: 0.34rem 0.65rem;
+    border-radius: 6px;
+    transition:
+      background 0.18s ease,
+      color 0.18s ease;
+
+    &:hover {
+      background: var(--vp-c-bg-alt);
+      color: var(--vp-c-accent);
+    }
+
+    &.active {
+      background: var(--vp-c-bg-alt);
+      color: var(--vp-c-accent);
+      font-weight: 500;
+    }
+  }
+}
+
+// 3. 正文排版精修（保留 theme-hope 锚点偏移 padding-top / margin-top）
+[vp-content]:not(.custom) #markdown-content {
+  > h2 {
+    padding-bottom: 0.45rem;
+    border-bottom: 1px solid var(--vp-c-divider);
+  }
+
+  > h3 {
+    position: relative;
+    padding-inline-start: 0.85rem;
+
+    &::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0.24em;
+      width: 3px;
+      height: 1em;
+      border-radius: 2px;
+      background: var(--vp-c-accent);
+    }
+  }
+
+  > blockquote {
+    position: relative;
+    margin: 1.5rem 0;
+    padding: 0.9rem 1.25rem 0.9rem 1.65rem;
+    border: 0;
+    border-inline-start: 3px solid var(--vp-c-accent);
+    border-radius: 0 6px 6px 0;
+    background: var(--vp-c-bg-alt);
+    color: var(--vp-c-text);
+
+    &::before {
+      content: "「";
+      position: absolute;
+      left: 0.35rem;
+      top: 0.15rem;
+      font-family: var(--font-serif);
+      font-size: 1.5rem;
+      line-height: 1;
+      color: var(--vp-c-accent);
+      opacity: 0.32;
+    }
+
+    p {
+      color: var(--vp-c-text);
+    }
+  }
+
+  table {
+    border-collapse: collapse;
+
+    th {
+      background: var(--vp-c-bg-alt);
+      font-weight: 600;
+    }
+
+    th,
+    td {
+      border-color: var(--vp-c-border);
+    }
+  }
+
+  li::marker {
+    color: var(--vp-c-accent);
+  }
+}
+
+// 深色模式下柔化正文插图（不伤及封面海报与 Logo），hover 时恢复原亮度
+[data-theme="dark"] [vp-content]:not(.custom) #markdown-content img {
+  filter: brightness(0.88) contrast(1.04);
+  transition: filter 0.2s ease;
+
+  &:hover {
+    filter: none;
+  }
+}
+
+// 4. 博客卡片与侧栏信息卡精修
+.vp-article-item {
+  padding: 1.2rem 1.45rem;
+  border: 1px solid var(--vp-c-border);
+  border-radius: 10px;
+  box-shadow: 0 1px 4px var(--vp-c-shadow);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+
+  &:hover {
+    border-color: var(--vp-c-accent);
+    box-shadow: 0 4px 16px var(--vp-c-shadow);
+  }
+
+  @media (max-width: 719px) {
+    border-radius: 8px;
+    padding: 1rem 1.1rem;
+  }
+}
+
+.vp-page .vp-blogger-info,
+.vp-page .vp-blog-infos {
+  border: 1px solid var(--vp-c-border);
+  border-radius: 10px;
+  box-shadow: 0 1px 4px var(--vp-c-shadow);
+}
+
+// 5. 底部上下篇导航与移动端折叠目录细节
+.vp-page-nav .auto-link {
+  padding: 0.65rem 1rem;
+  border-radius: 8px;
+  transition:
+    border-color 0.18s ease,
+    background 0.18s ease;
+
+  &:hover {
+    border-color: var(--vp-c-accent);
+    background: var(--vp-c-bg-alt);
+  }
+}
+
+@media (max-width: 1439px) {
+  #toc {
+    border: 1px solid var(--vp-c-border);
   }
 }
 

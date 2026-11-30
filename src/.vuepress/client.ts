@@ -1,4 +1,5 @@
 import SocialLink from "./components/SocialLink.js";
+import ReadingProgress from "./components/ReadingProgress.vue";
 import { defineClientConfig } from "vuepress/client";
 
 // 如果启用 Algolia 全文搜索（theme.ts 中开启 docsearch），建议取消下方注释：
@@ -15,4 +16,5 @@ export default defineClientConfig({
   enhance: ({ app }) => {
     app.component("SocialLink", SocialLink);
   },
+  rootComponents: [ReadingProgress],
 });

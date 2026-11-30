@@ -49,7 +49,9 @@ export default hopeTheme(
           notFoundTitle: "页面不存在",
           // 主题从这个数组里随机取一条，所以拆成两句的写法永远只会显示其中一句。
           // 合并成一条：说明发生了什么 + 下一步能做什么。
-          notFoundMsg: ["这个地址下没有内容，可能已经改名或移走了。可以用上方搜索找标题，或从下面两个入口继续。"],
+          notFoundMsg: [
+            "这个地址下没有内容，可能已经改名或移走了。可以用上方搜索找标题，或从下面两个入口继续。",
+          ],
           back: "返回上一页",
           home: "回到首页",
         },
@@ -104,10 +106,11 @@ export default hopeTheme(
 
     // 主题功能选项：https://theme-hope.vuejs.press/zh/config/theme/feature.html
     blog: {
-      articleInfo: ["Date", "PageView", "Category", "Tag", "ReadingTime"],
+      articleInfo: ["Date", "Category", "ReadingTime", "PageView"],
       name: "清顺",
       avatar: "/avatar_self.webp",
-      description: "迷信新工具，热衷于研究开源软件、心理学理论，定期分享探索成果",
+      description:
+        "迷信新工具，热衷于研究开源软件、心理学理论，定期分享探索成果",
       intro: "/intro.html",
       medias: {
         GitHub: "https://github.com/rockbenben",
@@ -247,7 +250,8 @@ export default hopeTheme(
         json: true,
         rss: true,
         count: 10,
-        sorter: (a, b) => Number(b.frontmatter.date) - Number(a.frontmatter.date),
+        sorter: (a, b) =>
+          Number(b.frontmatter.date) - Number(a.frontmatter.date),
       },
     },
     // https://theme-hope.vuejs.press/zh/guide/feature/encrypt.html
